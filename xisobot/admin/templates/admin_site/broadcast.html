@@ -1,0 +1,60 @@
+{% extends "admin_site/base.html" %}
+{% block title %}Reklama{% endblock %}
+{% block content %}
+<div class="title"><div><h1>Reklama</h1><span class="pill {{ b.status }}">{{ b.status_name }}</span></div>
+  <form method="post" action="{% url 'broadcast_act' b.pk 'copy' %}">{% csrf_token %}<button class="button quiet">Nusxa olish</button></form></div>
+<div class="columns">
+  <div class="stack">
+  {% if b.status == "draft" %}
+    <section class="card">
+      <h2><i class="step">1</i>Avval o‘zingizda sinang</h2>
+      {% if testers %}
+      <form class="actions" method="post" action="{% url 'broadcast_act' b.pk 'test' %}">{% csrf_token %}
+        <select name="user" required aria-label="Sinov kimga yuboriladi"><option value="">O‘zingizni tanlang</option>{% for p in testers %}<option value="{{ p.id }}"{% if p.id == tester %} selected{% endif %}>{{ p }}{% if p.username and p.name %} (@{{ p.username }}){% endif %}</option>{% endfor %}</select>
+        <button class="button quiet">Faqat shu kishiga yuborish</button>
+      </form>
+      {% if test %}<p class="notice{% if test_result.status == 'failed' or test_result.status == 'blocked' %} bad{% endif %}" style="margin-top:12px" role="status"{% if test.status == "queued" or test.status == "sending" %} id="progress" data-status="{{ test.status }}" data-url="{% url 'broadcast_progress' test.pk %}"{% endif %}>{% if test_result.status == "sent" %}Sinov yetib bordi. Telegram’da tekshiring.{% elif test_result.status == "blocked" %}Bu odam botni bloklagan.{% elif test_result.status == "failed" %}Sinov yuborilmadi: {{ test_result.error }}{% else %}Sinov yuborilmoqda…{% endif %}</p>{% endif %}
+      {% else %}<p class="muted">Avval o‘zingiz botga /start yuboring, shunda sinovni o‘zingizga yubora olasiz.</p>{% endif %}
+    </section>
+    <section class="card stack">
+      <h2 style="margin:0"><i class="step">2</i>Obunachilarga yuboring</h2>
+      <p>{{ b.audience_name }}: <b>{{ recipients }} kishi</b></p>
+      {% if form.errors %}<p class="notice bad" role="alert">{{ form.send_at.errors.0 }}</p>{% endif %}
+      <div class="actions">
+        {% if recipients %}<button class="button" type="button" data-dialog="confirm">Yuborish…</button>{% endif %}
+        <a class="button quiet" href="{% url 'broadcast_edit' b.pk %}">Tahrirlash</a>
+        <form method="post" action="{% url 'broadcast_act' b.pk 'delete' %}">{% csrf_token %}<button class="button danger">Qoralamani o‘chirish</button></form>
+      </div>
+    </section>
+    <dialog id="confirm" aria-labelledby="confirm-title"><form method="post" action="{% url 'broadcast_act' b.pk 'send' %}">{% csrf_token %}
+      <h2 id="confirm-title">{{ recipients }} kishiga yuborilsinmi?</h2>
+      <p class="muted">Yuborilgan xabarni qaytarib bo‘lmaydi.</p>
+      <label style="font-weight:400;margin:0"><input type="checkbox" id="later">Keyinroq, belgilangan vaqtda</label>
+      <div class="field" id="when" hidden><label for="send_at">Sana va vaqt</label><input type="datetime-local" name="send_at" id="send_at" disabled></div>
+      <div class="actions"><button class="button" id="go">Hozir yuborish</button><button class="button quiet" type="button" data-close>Bekor qilish</button></div>
+    </form></dialog>
+  {% elif b.status == "queued" %}
+    <section class="card stack" id="progress" data-status="queued" data-url="{% url 'broadcast_progress' b.pk %}">
+      {% if b.send_at %}<p>{{ b.send_at|date:"d.m.Y H:i" }} da <b>{{ recipients }} kishiga</b> yuboriladi. Shu vaqtda bot ishlab turishi kerak.</p>{% else %}<p>Bir necha soniyada yuborish boshlanadi.</p>{% endif %}
+      <form method="post" action="{% url 'broadcast_act' b.pk 'recall' %}">{% csrf_token %}<button class="button quiet">Bekor qilib, qoralamaga qaytarish</button></form>
+    </section>
+  {% else %}
+    <section class="card stack"{% if b.status == "sending" %} id="progress" data-status="sending" data-url="{% url 'broadcast_progress' b.pk %}"{% endif %}>
+      <div class="meter"><i class="fill-green" id="meter" style="width:{{ n.percent }}%"></i></div>
+      <div class="results">
+        <div class="tile green"><span>Yetib bordi</span><b id="n-sent">{{ n.sent }}</b></div>
+        <div class="tile orange"><span>Bloklagan</span><b id="n-blocked">{{ n.blocked }}</b></div>
+        <div class="tile red"><span>Xato</span><b id="n-failed">{{ n.failed }}</b></div>
+      </div>
+      <dl>
+        {% if n.waiting or b.status == "sending" %}<div class="pair"><span>{% if b.status == "stopped" %}Yuborilmadi{% else %}Kutmoqda{% endif %}</span><b id="n-waiting">{{ n.waiting }}</b></div>{% endif %}
+      </dl>
+      <p class="muted small">{{ b.audience_name }}. Boshlandi: {{ b.started_at|date:"d.m.Y H:i" }}{% if b.finished_at %}, tugadi: {{ b.finished_at|date:"d.m.Y H:i" }}{% endif %}</p>
+      {% if errors %}<details><summary>Xatolar sababi</summary>{% for e in errors %}<p class="small">{{ e.n }} ta: {{ e.error }}</p>{% endfor %}</details>{% endif %}
+      {% if b.status == "sending" %}<form method="post" action="{% url 'broadcast_act' b.pk 'stop' %}">{% csrf_token %}<button class="button danger">To‘xtatish</button></form>{% endif %}
+    </section>
+  {% endif %}
+  </div>
+  <aside class="chat"><div class="bubble"><div>{% if b.photo %}<img src="{% url 'broadcast_photo' b.pk %}" alt="Reklama rasmi">{% endif %}<p>{{ b.text }}</p></div>{% if b.button_text %}<a class="link" href="{{ b.button_url }}" target="_blank" rel="noopener noreferrer">{{ b.button_text }}</a>{% endif %}</div></aside>
+</div>
+{% endblock %}

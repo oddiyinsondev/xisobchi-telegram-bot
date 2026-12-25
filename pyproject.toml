@@ -1,0 +1,44 @@
+[project]
+name = "xisobot"
+version = "0.9.0"
+description = "Telegram expense bot that understands Uzbek (Latin and Cyrillic) and Russian voice messages"
+requires-python = ">=3.12"
+dependencies = [
+  "aiogram>=3.34,<4",
+  "anthropic>=2.24,<3",
+  "asyncpg>=0.32",
+  "aiosqlite>=0.22",
+  "django>=6.1,<7",
+  "fastapi>=0.168",
+  "httpx>=0.29",
+  "pydantic-settings>=2.16",
+  "sqlalchemy[asyncio]>=2.1,<3",
+  "tzdata>=2026.1",
+  "uvicorn>=0.58",
+]
+
+[project.optional-dependencies]
+local-voice = [
+  "gigaam @ https://github.com/salute-developers/GigaAM/archive/323ca6982c2238f9a7dd728e769dce09e1bcb908.zip",
+  "imageio-ffmpeg>=0.6",
+  "torch>=2.6",
+  "torchaudio>=2.6",
+]
+dev = ["pytest>=9", "pytest-asyncio>=1.5", "respx>=0.23"]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["xisobot*"]
+
+[tool.setuptools.package-data]
+"xisobot.web" = ["static/*"]
+"xisobot.admin" = ["static/*", "templates/admin_site/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]

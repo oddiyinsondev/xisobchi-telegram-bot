@@ -1,0 +1,6 @@
+<svg class="ring" viewBox="0 0 160 160" aria-hidden="true">
+  <circle class="track" cx="80" cy="80" r="62"/>
+  {% for x in parts %}{% if x.n %}<circle class="l-{{ x.code }}" cx="80" cy="80" r="62" pathLength="100" stroke-dasharray="{{ x.part|stringformat:'.2f' }} 100" stroke-dashoffset="{{ x.start|stringformat:'.2f' }}" transform="rotate(-90 80 80)"/>{% endif %}{% endfor %}
+  <text class="total" x="80" y="82" text-anchor="middle">{{ total }}</text><text x="80" y="101" text-anchor="middle">{{ unit }}</text>
+</svg>
+<dl>{% for x in parts %}<div class="pair"><span><i class="dot l-{{ x.code }}"></i>{{ x.name }}</span><b>{{ x.n }} <span class="muted">{{ x.share }}%</span></b></div>{% endfor %}</dl>

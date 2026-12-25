@@ -1,0 +1,35 @@
+{% extends "admin_site/base.html" %}
+{% load numbers %}
+{% block title %}{{ p }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'subscribers' %}">‹ Obunachilar</a></p>
+<div class="title"><div>{% include "admin_site/person.html" %}{% include "admin_site/state.html" with state=p.state %}{% if p.blocked_at %}<span class="pill stopped">Botni bloklagan</span>{% endif %}</div></div>
+<div class="columns">
+  <div class="stack">
+    <section class="card">
+      <h2>To‘lovlar</h2>
+      {% if payments %}<div class="scroll"><table>
+        <tr><th>Sana</th><th>Usul</th><th class="n">Kun</th><th class="n">Summa</th></tr>
+        {% for x in payments %}<tr><td class="when">{{ x.paid_at|date:"d.m.Y H:i" }}</td><td>{{ x.method_name }}</td><td class="n">{{ x.days }}</td><td class="n">{% if x.amount %}{{ x.amount|spaced }} so‘m{% else %}Bepul{% endif %}</td></tr>{% endfor %}
+      </table></div>{% else %}<p class="muted">Hali to‘lov yo‘q.</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>Obunani uzaytirish</h2>
+      <form class="stack" method="post">{% csrf_token %}
+        <div class="two">
+          <div class="field"><label for="id_days">Necha kun</label>{{ form.days }}{{ form.days.errors }}</div>
+          <div class="field"><label for="id_amount">Olingan pul, so‘m</label>{{ form.amount }}<small>0 bo‘lsa, bepul berilgan hisoblanadi.</small>{{ form.amount.errors }}</div>
+        </div>
+        <div><button class="button">Uzaytirish</button></div>
+      </form>
+    </section>
+  </div>
+  <section class="card"><h2>Ma’lumot</h2><dl>
+    <div class="pair"><span>Obuna muddati</span><b>{% if p.paid_until and p.paid_until > now %}{{ p.paid_until|date:"d.m.Y" }} gacha{% else %}—{% endif %}</b></div>
+    <div class="pair"><span>Qo‘shilgan</span><b>{{ p.created_at|date:"d.m.Y" }}</b></div>
+    <div class="pair"><span>Oxirgi faollik</span><b>{{ p.last_seen_at|date:"d.m.Y H:i"|default:"—" }}</b></div>
+    <div class="pair"><span>Til</span><b>{{ p.language_name }}</b></div>
+    <div class="pair"><span>Saqlangan yozuvlar</span><b>{{ records }}</b></div>
+  </dl></section>
+</div>
+{% endblock %}

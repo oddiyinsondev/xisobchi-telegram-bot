@@ -1,0 +1,23 @@
+{% extends "admin_site/base.html" %}
+{% block title %}Reklama yozish{% endblock %}
+{% block content %}
+<h1>{% if b.pk %}Reklamani tahrirlash{% else %}Yangi reklama{% endif %}</h1>
+<div class="columns">
+  <form class="card stack" id="edit" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="field"><div class="pair"><label for="id_text">Matn</label><span class="muted small" id="count"></span></div>{{ form.text }}{{ form.text.errors }}</div>
+    <div class="field"><label for="id_photo">Rasm (ixtiyoriy)</label>{{ form.photo }}<small>JPG yoki PNG, 10 MB gacha. Rasm bilan matn 1024 belgidan oshmasin.</small>{{ form.photo.errors }}
+      {% if b.photo %}<label style="margin-top:10px;font-weight:400">{{ form.remove_photo }}Hozirgi rasmni olib tashlash</label>{% endif %}</div>
+    <div class="two">
+      <div class="field"><label for="id_button_text">Tugma yozuvi (ixtiyoriy)</label>{{ form.button_text }}{{ form.button_text.errors }}</div>
+      <div class="field"><label for="id_button_url">Tugma havolasi</label>{{ form.button_url }}{{ form.button_url.errors }}</div>
+    </div>
+    <div class="field"><label for="id_audience">Kimga</label>{{ form.audience }}{{ form.audience.errors }}</div>
+    <div class="actions"><button class="button">Saqlash va davom etish</button><a class="button quiet" href="{% if b.pk %}{% url 'broadcast' b.pk %}{% else %}{% url 'broadcasts' %}{% endif %}">Bekor qilish</a></div>
+    <small class="muted">Bu bosqichda hech kimga yuborilmaydi.</small>
+  </form>
+  <aside class="chat">
+    <div class="bubble"><div><img id="preview-photo" alt="Tanlangan rasm"{% if b.photo %} src="{% url 'broadcast_photo' b.pk %}"{% else %} hidden{% endif %}><p id="preview-text"></p><p id="preview-empty" class="muted">Xabar shu yerda ko‘rinadi</p></div><span class="link" id="preview-link" hidden></span></div>
+  </aside>
+</div>
+{% endblock %}

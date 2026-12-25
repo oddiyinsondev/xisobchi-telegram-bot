@@ -1,0 +1,38 @@
+{% extends "admin_site/base.html" %}
+{% block title %}Obunachilar{% endblock %}
+{% block content %}
+<div class="title"><h1>Obunachilar</h1><span class="muted">{{ people.paginator.count }} kishi</span></div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Ism, @username yoki ID" aria-label="Qidirish">
+  <select name="state" aria-label="Holati">
+    <option value="">Barcha holatlar</option>
+    <option value="active"{% if state == "active" %} selected{% endif %}>Faol</option>
+    {% if plan.paid_mode %}{% for code, name in states.items %}<option value="{{ code }}"{% if state == code %} selected{% endif %}>{{ name }}</option>{% endfor %}{% endif %}
+    <option value="blocked"{% if state == "blocked" %} selected{% endif %}>Bloklagan</option>
+  </select>
+  <select name="language" aria-label="Til">
+    <option value="">Barcha tillar</option>
+    {% for code, name in languages.items %}<option value="{{ code }}"{% if language == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <button class="button quiet">Qidirish</button>
+</form>
+<section class="card">
+  {% if people %}
+  <div class="scroll"><table>
+    <tr><th>Obunachi</th><th>Til</th><th>Qo‘shilgan</th><th>Oxirgi faollik</th><th class="n">Yozuvlar</th>{% if plan.paid_mode %}<th>Obuna</th>{% endif %}<th>Holati</th></tr>
+    {% for p in people %}
+    <tr>
+      <td class="person"><a class="plain" href="{% url 'person' p.id %}">{% include "admin_site/person.html" %}</a></td>
+      <td class="nowrap"><i class="dot l-{{ p.language|default:'none' }}"></i>{{ p.language_name }}</td>
+      <td class="when">{{ p.created_at|date:"d.m.Y" }}</td>
+      <td class="when">{{ p.last_seen_at|date:"d.m.Y H:i"|default:"—" }}</td>
+      <td class="n">{{ p.records }}</td>
+      {% if plan.paid_mode %}<td>{% include "admin_site/state.html" with state=p.state %}</td>{% endif %}
+      <td>{% if p.blocked_at %}<span class="pill stopped">Bloklagan</span>{% else %}<span class="pill done">Faol</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="muted">Bunday obunachi topilmadi.</p>{% endif %}
+</section>
+{% include "admin_site/pages.html" with list=people %}
+{% endblock %}

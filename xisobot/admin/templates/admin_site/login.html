@@ -1,0 +1,22 @@
+{% extends "admin_site/base.html" %}
+{% block title %}{% if setup %}Admin yaratish{% else %}Kirish{% endif %}{% endblock %}
+{% block alone %}
+<div class="card sign">
+  <span class="logo" aria-hidden="true">📊</span>
+  <h1>{% if setup %}Admin yaratish{% else %}Admin saytga kirish{% endif %}</h1>
+  {% if setup %}<p class="muted" style="margin-top:8px">Login va parolni o‘zingiz tanlang. Keyin shu bilan kirasiz.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="notice bad" role="alert">{% if setup %}{{ form.non_field_errors.0 }}{% else %}Login yoki parol noto‘g‘ri.{% endif %}</p>{% endif %}
+    {% for field in form %}
+    <div class="field">
+      <label for="{{ field.id_for_label }}">{% if setup %}{{ field.label }}{% elif field.name == "username" %}Login{% else %}Parol{% endif %}</label>
+      {{ field }}
+      {% if setup and field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {{ field.errors }}
+    </div>
+    {% endfor %}
+    <button class="button">{% if setup %}Yaratish va kirish{% else %}Kirish{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

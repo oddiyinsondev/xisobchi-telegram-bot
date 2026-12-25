@@ -1,0 +1,10 @@
+{% load numbers %}<div class="chart" role="img" aria-label="Kunlar bo‘yicha {{ about }}: {% for d in chart.days %}{% if d.n %}{{ d.date|date:'d.m' }}: {{ d.n|spaced }}; {% endif %}{% endfor %}">
+  <div class="line" style="top:0"><span>{{ chart.top|spaced }}</span></div>
+  <div class="line" style="top:50%"><span>{{ chart.middle|spaced }}</span></div>
+  <div class="line" style="top:100%"><span>0</span></div>
+  <div class="bars{% if chart.length == 90 %} many{% endif %}">
+    {% for d in chart.days %}
+    <div tabindex="0"><i style="height:{{ d.height|stringformat:'.1f' }}%"></i><span class="tip">{{ d.date|date:"d.m" }}: {{ d.n|spaced }} {{ unit }}</span>{% if d.label %}<span class="date{% if chart.length == 7 or forloop.first %} wide{% elif chart.length == 30 and forloop.counter0|divisibleby:14 %} wide{% elif chart.length == 90 and forloop.counter0|divisibleby:42 %} wide{% endif %}">{{ d.date|date:"d.m" }}</span>{% endif %}</div>
+    {% endfor %}
+  </div>
+</div>

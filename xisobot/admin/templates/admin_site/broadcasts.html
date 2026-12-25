@@ -1,0 +1,29 @@
+{% extends "admin_site/base.html" %}
+{% block title %}Reklama{% endblock %}
+{% block content %}
+<div class="title"><h1>Reklama</h1><a class="button" href="{% url 'broadcast_new' %}">Yangi reklama</a></div>
+{% if broadcasts %}<section class="tiles short">
+  <div class="tile green"><span>Yakunlangan reklamalar</span><b>{{ sum.finished }}</b></div>
+  <div class="tile blue"><span>Yetib borgan xabarlar</span><b>{{ sum.sent }}</b></div>
+  <div class="tile orange"><span>Navbatda va rejada</span><b>{{ sum.planned }}</b></div>
+</section>{% endif %}
+<section class="card">
+  {% if broadcasts %}
+  <div class="scroll"><table>
+    <tr><th>Xabar</th><th>Kimga</th><th>Sana</th><th>Holati</th><th class="n">Yetib bordi</th></tr>
+    {% for b in broadcasts %}
+    <tr>
+      <td><a class="excerpt" href="{% url 'broadcast' b.pk %}">{% if b.photo %}🖼 {% endif %}{{ b.text|truncatechars:140|default:"Rasm" }}</a></td>
+      <td>{{ b.audience_name }}</td>
+      <td class="when">{% if b.started_at %}{{ b.started_at|date:"d.m.Y H:i" }}{% elif b.send_at %}{{ b.send_at|date:"d.m.Y H:i" }}{% else %}{{ b.created_at|date:"d.m.Y H:i" }}{% endif %}</td>
+      <td><span class="pill {{ b.status }}">{{ b.status_name }}</span></td>
+      <td class="n">{% if b.total %}{{ b.sent }} / {{ b.total }}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}
+  <div class="empty"><span class="logo" aria-hidden="true">📣</span><h2>Hali reklama yuborilmagan</h2><p class="muted">Matn, rasm va havolali tugma bilan xabar tayyorlang. Avval o‘zingizga sinov yuborib ko‘rasiz.</p><a class="button" href="{% url 'broadcast_new' %}">Birinchi reklamani yozish</a></div>
+  {% endif %}
+</section>
+{% include "admin_site/pages.html" with list=broadcasts %}
+{% endblock %}

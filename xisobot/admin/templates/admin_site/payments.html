@@ -1,0 +1,49 @@
+{% extends "admin_site/base.html" %}
+{% load numbers %}
+{% block title %}To‘lovlar{% endblock %}
+{% block content %}
+<div class="title"><div><h1>To‘lovlar</h1>{% if plan.paid_mode %}<span class="pill done">Pullik rejim yoqilgan</span>{% else %}<span class="pill">Pullik rejim o‘chiq, hamma bepul ishlatadi</span>{% endif %}</div></div>
+{% if not click_ready %}<p class="notice{% if plan.paid_mode %} bad{% endif %}">Click hali ulanmagan.{% if plan.paid_mode %} Muddati tugaganlar hozir Web App’da to‘lay olmaydi.{% elif form.demo.value %} Web App’da to‘lov oynasi demo ko‘rinishda turibdi, pul yechilmaydi.{% endif %} Click kalitlari <code>.env</code> fayliga yoziladi, keyin bot qayta yoqiladi.</p>{% endif %}
+
+<section class="tiles">
+  <div class="tile green"><span>To‘lab ishlatmoqda</span><b>{{ n.paying|default:0 }}</b><small>jami {{ total }} obunachidan</small></div>
+  <div class="tile blue"><span>Bepul sinovda</span><b>{{ n.trial|default:0 }}</b></div>
+  <div class="tile orange"><span>Muddati tugagan, to‘lamagan</span><b>{{ n.expired|default:0 }}</b></div>
+  <div class="tile violet"><span>Sinovdan keyin to‘laganlar</span><b>{% if share is None %}—{% else %}{{ share }}%{% endif %}</b></div>
+</section>
+
+<div class="columns">
+  <section class="card">
+    <h2>Tushum, oxirgi 30 kun</h2>
+    <div class="sums"><div><span class="muted small">Bugun</span><b>{{ money.today|spaced }} so‘m</b></div><div><span class="muted small">30 kunda</span><b>{{ money.month|spaced }} so‘m</b></div><div><span class="muted small">Jami</span><b>{{ money.total|spaced }} so‘m</b></div></div>
+    {% if money.month %}<div class="money">{% include "admin_site/chart.html" with unit="so‘m" about="tushum" %}</div>{% else %}<p class="muted">Hali to‘lov tushmagan.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Kim qanday ishlatmoqda</h2>
+    {% if plan.paid_mode %}{% include "admin_site/ring.html" with parts=states unit="obunachi" %}{% else %}<p class="muted">Pullik rejim yoqilgach, to‘laganlar va to‘lamaganlar shu yerda ko‘rinadi.</p>{% endif %}
+  </section>
+</div>
+
+<div class="columns">
+  <section class="card">
+    <h2>Oxirgi to‘lovlar</h2>
+    {% if payments %}<div class="scroll"><table>
+      <tr><th>Obunachi</th><th>Sana</th><th>Usul</th><th class="n">Summa</th></tr>
+      {% for x in payments %}<tr><td class="person"><a class="plain" href="{% url 'person' x.user_id %}">{% include "admin_site/person.html" with p=x.user %}</a></td><td class="when">{{ x.paid_at|date:"d.m.Y H:i" }}</td><td>{{ x.method_name }}</td><td class="n">{% if x.amount %}{{ x.amount|spaced }} so‘m{% else %}Bepul{% endif %}</td></tr>{% endfor %}
+    </table></div>{% include "admin_site/pages.html" with list=payments %}{% else %}<p class="muted">Hali to‘lov yo‘q.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Narx va shartlar</h2>
+    <form class="stack" method="post">{% csrf_token %}
+      <div class="field"><label for="id_price">Obuna narxi, so‘m</label>{{ form.price }}{{ form.price.errors }}</div>
+      <div class="two">
+        <div class="field"><label for="id_period_days">Necha kunga</label>{{ form.period_days }}{{ form.period_days.errors }}</div>
+        <div class="field"><label for="id_trial_days">Bepul sinov, kun</label>{{ form.trial_days }}{{ form.trial_days.errors }}</div>
+      </div>
+      <div class="field"><label style="font-weight:400">{{ form.paid_mode }}Pullik rejim yoqilsin</label><small>Yoqilganda, avvalgi obunachilarga ham shu kundan boshlab bepul sinov beriladi. Sinov tugagach, to‘lamaganlarda faqat to‘lov oynasi ochiladi.</small>{{ form.paid_mode.errors }}</div>
+      {% if click_ready %}{% if form.demo.value %}<input type="hidden" name="demo" value="on">{% endif %}{% else %}<div class="field"><label style="font-weight:400">{{ form.demo }}Web App’da demo to‘lov oynasi ko‘rinsin</label></div>{% endif %}
+      <div><button class="button">Saqlash</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

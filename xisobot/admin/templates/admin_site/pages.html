@@ -1,0 +1,7 @@
+{% if list.paginator.num_pages > 1 %}
+<div class="pages">
+  {% if list.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ list.previous_page_number }}">Oldingi</a>{% else %}<span></span>{% endif %}
+  <span class="muted">{{ list.number }} / {{ list.paginator.num_pages }}</span>
+  {% if list.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ list.next_page_number }}">Keyingi</a>{% else %}<span></span>{% endif %}
+</div>
+{% endif %}

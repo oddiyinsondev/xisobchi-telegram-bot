@@ -1,0 +1,53 @@
+{% extends "admin_site/base.html" %}
+{% block title %}Statistika{% endblock %}
+{% block content %}
+<div class="title"><h1>Statistika</h1><a class="button" href="{% url 'broadcast_new' %}">Reklama yuborish</a></div>
+
+<section class="tiles">
+  <div class="tile blue"><span>Jami obunachilar</span><b>{{ count.total }}</b><small>{{ count.reachable }} faol, {{ count.blocked }} bloklagan</small></div>
+  <div class="tile green"><span>Bugun qo‘shildi</span><b>{{ count.today }}</b></div>
+  <div class="tile orange"><span>7 kunda qo‘shildi</span><b>{{ count.week }}</b></div>
+  <div class="tile violet"><span>30 kunda qo‘shildi</span><b>{{ count.month }}</b></div>
+</section>
+
+{% if plan.paid_mode %}
+<section class="tiles short" aria-label="Obuna">
+  <a class="tile green" href="{% url 'subscribers' %}?state=paying"><span>To‘lab ishlatmoqda</span><b>{{ n.paying|default:0 }}</b></a>
+  <a class="tile blue" href="{% url 'subscribers' %}?state=trial"><span>Bepul sinovda</span><b>{{ n.trial|default:0 }}</b></a>
+  <a class="tile orange" href="{% url 'subscribers' %}?state=expired"><span>To‘lamagan</span><b>{{ n.expired|default:0 }}</b></a>
+</section>
+{% endif %}
+<div class="columns">
+  <section class="card">
+    <div class="title"><h2>Yangi obunachilar</h2>
+      <div class="segments">{% for p in periods %}<a href="?days={{ p }}"{% if p == length %} aria-current="true"{% endif %}>{{ p }} kun</a>{% endfor %}</div></div>
+    <p class="muted" style="margin-top:6px">{{ length }} kunda <b class="strong">{{ count.joined }} kishi</b>, undan oldingi {{ length }} kunda {{ count.joined_before }} kishi</p>
+    {% include "admin_site/chart.html" with unit="kishi" about="yangi obunachilar" %}
+  </section>
+  <section class="card">
+    <h2>Tillar</h2>
+    {% include "admin_site/ring.html" with parts=languages total=count.total unit="obunachi" %}
+  </section>
+</div>
+
+<div class="three">
+  <section class="card">
+    <h2>Oxirgi qo‘shilganlar</h2>
+    {% if latest %}<div class="people">{% for p in latest %}<div class="pair">{% include "admin_site/person.html" %}<span class="muted small">{{ p.created_at|date:"d.m, H:i" }}</span></div>{% endfor %}</div>
+    <p style="margin-top:14px"><a href="{% url 'subscribers' %}">Hammasini ko‘rish</a></p>
+    {% else %}<p class="muted">Hali obunachi yo‘q.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Botdan foydalanganlar</h2>
+    <div class="shares">{% for x in activity %}<div><div class="pair"><span>{{ x.name }}</span><b>{{ x.n }} <span class="muted">{{ x.share }}%</span></b></div><div class="meter"><i class="fill-green" style="width:{{ x.share }}%"></i></div></div>{% endfor %}</div>
+  </section>
+  <section class="card">
+    <h2>{{ length }} kunlik xabarlar</h2>
+    <dl class="counts">
+      <div class="pair"><span><i class="icon" aria-hidden="true">🎤</i>Ovozli</span><b>{{ entries.voice }}</b></div>
+      <div class="pair"><span><i class="icon" aria-hidden="true">💬</i>Matnli</span><b>{{ entries.text }}</b></div>
+      <div class="pair"><span><i class="icon" aria-hidden="true">✅</i>Saqlangan</span><b>{{ entries.saved }}</b></div>
+    </dl>
+  </section>
+</div>
+{% endblock %}
